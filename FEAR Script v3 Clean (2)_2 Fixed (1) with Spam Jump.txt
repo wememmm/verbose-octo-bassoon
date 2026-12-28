@@ -1,0 +1,2786 @@
+local devirt_locals_1 = {}
+local function trim_nils(...)
+	return table.unpack({ ... })
+end
+
+local v91 = cloneref
+local v92 = v91 or function(a3)
+	return a3
+end
+devirt_locals_1.v93 = v92
+
+local v94 = newcclosure
+devirt_locals_1.v95 = v94
+local v96 = v94 or function(a4)
+	return a4
+end
+devirt_locals_1.v97 = v96
+
+local v98 = setreadonly
+local v99 = v98 or function(a5, a6)
+	if a6 then
+		if make_readonly then
+			make_readonly(a5)
+		end
+	elseif make_writeable then
+		make_writeable(a5)
+	end
+end
+local v101 = v99
+
+devirt_locals_1.v102 = game
+local v103 = devirt_locals_1.v102:GetService("Players")
+devirt_locals_1.v104 = game
+local v105 = devirt_locals_1.v104:GetService("ReplicatedStorage")
+devirt_locals_1.v106 = game
+devirt_locals_1.v107 = "RunService"
+local v108 = devirt_locals_1.v106:GetService(devirt_locals_1.v107)
+devirt_locals_1.v109 = game
+local v112 = devirt_locals_1.v109:GetService("UserInputService")
+devirt_locals_1.v113 = game
+devirt_locals_1.v116 = devirt_locals_1.v113:GetService("StarterGui")
+
+devirt_locals_1.v117 = function(a7, a8)
+	pcall(function()
+		devirt_locals_1.v116:SetCore("SendNotification", {
+			Title = "cmd",
+			Text = tostring(a7),
+			Duration = a8 or 2.5,
+		})
+	end)
+end
+
+local v127 = v103.LocalPlayer
+local v128 = devirt_locals_1.v117
+
+local function v129()
+	local ok, gui = pcall(function()
+		if gethui then
+			return gethui()
+		end
+		return devirt_locals_1.v93(game:GetService("CoreGui"))
+	end)
+	if ok and gui then
+		return gui
+	end
+	return v127:WaitForChild("PlayerGui")
+end
+
+local v141 = v127
+local v142 = nil
+local v143 = true
+local v144 = "idle"
+local v145 = nil
+devirt_locals_1.v146 = false
+local v147 = {}
+local v148 = false
+local v149 = false
+local v150 = {
+	active = false,
+	target = nil,
+	distance = 30,
+	count = 4,
+	hop = 0.12,
+	rest = 0.5,
+	last = 0,
+}
+
+devirt_locals_1.v151 = Vector3.new(357.8, 3.4, 172.1)
+devirt_locals_1.v152 = Vector3.new(220.3, 104, 285.9)
+devirt_locals_1.v153 = Vector3.new(120.3, 44.3, 310.3)
+devirt_locals_1.v154 = Vector3.new(15.9, 42.6, -69.7)
+devirt_locals_1.v155 = Vector3.new(184.1, 84.5, 58.7)
+devirt_locals_1.v156 = Vector3.new(417.1, 50.2, 52.1)
+devirt_locals_1.v157 = Vector3.new(541, 18.8, 217)
+devirt_locals_1.v158 = Vector3.new(279.6, 12.2, 446.9)
+devirt_locals_1.v159 = Vector3.new(51.6, 120, 650.7)
+devirt_locals_1.v160 = Vector3.new
+
+local v161 = {}
+local v162 = {
+	devirt_locals_1.v151,
+	devirt_locals_1.v152,
+	devirt_locals_1.v153,
+	devirt_locals_1.v154,
+	devirt_locals_1.v155,
+	devirt_locals_1.v156,
+	devirt_locals_1.v157,
+	devirt_locals_1.v158,
+	devirt_locals_1.v159,
+	devirt_locals_1.v160(-124.5, 191, 322.1),
+}
+
+local v163 = { range = 8, yrange = 4, near = 2, angle = 0, phase = 0 }
+
+devirt_locals_1.v164 = function(a9)
+	if not a9 or a9 == "" then
+		return nil
+	end
+	local query = tostring(a9):lower()
+	for _, plr in ipairs(v103:GetPlayers()) do
+		local dName = typeof(plr.DisplayName) == "string" and plr.DisplayName:lower() or ""
+		local uName = typeof(plr.Name) == "string" and plr.Name:lower() or ""
+		if dName:find(query, 1, true) or uName:find(query, 1, true) then
+			return plr
+		end
+	end
+	return nil
+end
+
+local v182 = { retry = 2, range = 10 }
+local v183 = false
+local v184 = 1
+local v185 = 2
+local v186 = 100
+local v187 = false
+local v188 = true
+local v189 = true
+local v190 = 0.2
+local v191 = true
+local v192 = nil
+local v193 = nil
+local v194 = true
+local v195 = { "ShortSword" }
+local v196 = 1
+local v197 = {}
+local v198 = false
+local v199 = 0.3
+local fear_spam_jump = false
+local fear_spam_jump_delay = 0.12
+local fear_last_jump_time = 0
+local fear_custom_walk_speed = nil
+local fear_shield = false
+local fear_shield_radius = 18
+local fear_shield_block_remotes = true
+local fear_anticry = false
+
+local fear_auto_reset_zero_hp = true
+local fear_auto_voiddrop_zero_hp = true
+local fear_voiddrop_hp_threshold = 10
+local fear_last_auto_reset_time = 0
+local fear_last_auto_voiddrop_time = 0
+local fear_voiddrop_in_progress = false
+local fear_pending_respawn_tp = false
+local fear_last_respawn_tp_time = 0
+
+local fear_master_state = {
+	active = false,
+	master = nil,
+	masterName = nil,
+	guardRadius = 20,
+	nearDistance = 4,
+	walkSpeed = 24,
+	hasSnapped = false,
+	lastSnapTime = 0,
+	snapCooldown = 0.35,
+	maxSafeStep = 140,
+	antiKickSafe = true,
+	lastAttackTime = 0,
+	attackCooldown = 0.14,
+	comboRunning = false,
+	blockingCooldown = false,
+	lastBlockPulse = 0,
+	savedWalkSpeed = nil,
+	tpGen = 0,
+}
+
+local function fear_get_master_back_left_pos(masterHrp, dist)
+	if not masterHrp then
+		return nil
+	end
+	local d = dist or fear_master_state.nearDistance or 4
+	local diag = d / math.sqrt(2)
+	local cf = masterHrp.CFrame
+	local backLeftOffset = (-cf.LookVector * diag) + (-cf.RightVector * diag)
+	return masterHrp.Position + backLeftOffset
+end
+
+local function fear_is_fear_user(plr)
+	if not plr or plr == v127 then
+		return false
+	end
+	if devirt_locals_1.v1284[plr.Name] or v1298(plr) then
+		return true
+	end
+	return false
+end
+
+devirt_locals_1.v200 = function()
+	local mt = getrawmetatable(game)
+	if not mt then
+		return
+	end
+	v101(mt, false)
+	local oldNamecall = mt.__namecall
+	mt.__namecall = devirt_locals_1.v97(function(self, ...)
+		local method = getnamecallmethod()
+		if method == "FireServer" or method == "InvokeServer" then
+			local args = { ... }
+			for _, immunePlr in pairs(v197) do
+				local char = immunePlr and immunePlr.Character
+				if char then
+					for _, arg in pairs(args) do
+						if arg == immunePlr or arg == char or (type(arg) == "table" and rawget(arg, "Instance") == char) then
+							return nil
+						end
+					end
+				end
+			end
+			if fear_shield and fear_shield_block_remotes then
+				for _, plr in ipairs(v103:GetPlayers()) do
+					if fear_is_fear_user(plr) then
+						local char = plr.Character
+						for _, arg in pairs(args) do
+							if arg == plr or (char and (arg == char or (type(arg) == "table" and rawget(arg, "Instance") == char))) then
+								return nil
+							end
+						end
+					end
+				end
+			end
+		end
+		return oldNamecall(self, trim_nils(...))
+	end)
+	v101(mt, true)
+end
+
+local v229 = true
+local v230 = false
+devirt_locals_1.v231 = function(a11)
+	table.insert(v161, a11)
+	return a11
+end
+local v232 = 60
+pcall(devirt_locals_1.v200)
+
+local v233 = false
+devirt_locals_1.v234 = false
+devirt_locals_1.v235 = 7
+
+local function fear_send_unblock()
+	pcall(function()
+		local remote = v105:FindFirstChild("CombatRemote")
+		if remote then
+			remote:FireServer("Unblock")
+		end
+	end)
+end
+
+local function fear_apply_custom_walk_speed(hum)
+	if not hum or fear_custom_walk_speed == nil then
+		return
+	end
+	if hum.WalkSpeed ~= fear_custom_walk_speed then
+		pcall(function()
+			hum.WalkSpeed = fear_custom_walk_speed
+		end)
+	end
+end
+
+local function fear_restore_walk_speed()
+	local char = v127.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		if fear_custom_walk_speed ~= nil then
+			fear_apply_custom_walk_speed(hum)
+		elseif fear_master_state.savedWalkSpeed then
+			pcall(function()
+				hum.WalkSpeed = fear_master_state.savedWalkSpeed
+			end)
+		end
+	end
+	fear_master_state.savedWalkSpeed = nil
+	if fear_master_state.blockingCooldown then
+		fear_master_state.blockingCooldown = false
+		fear_send_unblock()
+	end
+end
+
+devirt_locals_1.v236 = function()
+	v143 = false
+	fear_spam_jump = false
+	fear_master_state.active = false
+	fear_master_state.tpGen = fear_master_state.tpGen + 1
+	fear_custom_walk_speed = nil
+	fear_master_state.savedWalkSpeed = nil
+	local char = v127.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		pcall(function()
+			hum.WalkSpeed = 16
+		end)
+	end
+	if fear_master_state.blockingCooldown then
+		fear_master_state.blockingCooldown = false
+		fear_send_unblock()
+	end
+	for _, conn in ipairs(v161) do
+		pcall(function()
+			conn:Disconnect()
+		end)
+	end
+	if v142 then
+		pcall(function()
+			v142:Disconnect()
+		end)
+	end
+	if v192 then
+		pcall(function()
+			v192:Destroy()
+		end)
+	end
+end
+
+devirt_locals_1.v244 = 4
+devirt_locals_1.v245 = 4
+local v246 = 90
+local v247 = {}
+v161 = {}
+local v248 = devirt_locals_1.v231
+v192 = nil
+devirt_locals_1.v249 = devirt_locals_1.v236
+local v250 = devirt_locals_1.v164
+
+local function v251()
+	if not v143 or not v194 or v183 then
+		return
+	end
+	local weapon = v195[v196] or "ShortSword"
+	v196 = v196 % #v195 + 1
+	pcall(function()
+		local remote = v105:WaitForChild("EquippingRemote", 2)
+		if remote then
+			remote:FireServer(weapon)
+		end
+	end)
+end
+
+local function fear_try_spam_jump()
+	if not v143 or not fear_spam_jump or v183 or fear_voiddrop_in_progress then
+		return
+	end
+	local now = tick()
+	if now - fear_last_jump_time < fear_spam_jump_delay then
+		return
+	end
+	local char = v127.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 or hum.Sit or hum.PlatformStand then
+		return
+	end
+	local okState, state = pcall(function()
+		return hum:GetState()
+	end)
+	if not okState or state == Enum.HumanoidStateType.Dead or state == Enum.HumanoidStateType.Swimming then
+		return
+	end
+	local grounded = hum.FloorMaterial ~= Enum.Material.Air
+		or state == Enum.HumanoidStateType.Running
+		or state == Enum.HumanoidStateType.Landed
+	if grounded then
+		fear_last_jump_time = now
+		pcall(function()
+			hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+			hum.Jump = true
+			if state == Enum.HumanoidStateType.Landed or state == Enum.HumanoidStateType.Running then
+				hum:ChangeState(Enum.HumanoidStateType.Jumping)
+			end
+		end)
+	end
+end
+
+do
+	task.spawn(function()
+		while v143 do
+			if v194 then
+				v251()
+			end
+			task.wait(2)
+		end
+	end)
+
+	-- Normal-player spam jump loop (respects floor/state, sit, platformstand, grip, and voiddrop)
+	v248(v108.Heartbeat:Connect(function()
+		if v143 and fear_spam_jump then
+			fear_try_spam_jump()
+		end
+	end))
+
+	local v266 = {
+		{ key = "Burpee", remote = "ActionRemote", arg = "Burpee", delay = 1 },
+		{ key = "ThinkHard", remote = "ActionRemote", arg = "Think Hard", delay = 1 },
+		{ key = "AuraFarm", remote = "ActionRemote", arg = "Aura Farm", delay = 1 },
+		{ key = "JumpingJack", remote = "ActionRemote", arg = "Jumping Jack", delay = 1 },
+		{ key = "Situps", remote = "ActionRemote", arg = "Situps", delay = 1 },
+	}
+
+	local function v267(a12)
+		local char = v127.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local anim = hum and hum:FindFirstChildOfClass("Animator")
+		if not anim then
+			return false
+		end
+		local needle = tostring(a12):lower()
+		for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+			local name = (track.Animation and track.Animation.Name) or track.Name or ""
+			if tostring(name):lower():find(needle, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+
+	for _, item in ipairs(v266) do
+		task.spawn(function()
+			local lastFire = 0
+			while v143 do
+				if v147[item.key] and not v267(item.arg) and (tick() - lastFire >= 0.6) then
+					lastFire = tick()
+					pcall(function()
+						local remote = v105:FindFirstChild(item.remote)
+						if remote then
+							remote:FireServer(item.arg)
+						end
+					end)
+				end
+				task.wait(0.1)
+			end
+		end)
+	end
+
+	v248(v108.Heartbeat:Connect(function()
+		if not v143 or not v188 then
+			return
+		end
+		local char = v127.Character
+		if not char then
+			return
+		end
+		for _, part in ipairs(char:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+			end
+		end
+	end))
+end
+
+local function v317()
+	if not v143 then
+		return
+	end
+	for _, plr in ipairs(v103:GetPlayers()) do
+		local char = plr.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			if plr ~= v141 and not v247[plr] and not (fear_shield and fear_is_fear_user(plr)) then
+				hrp.Size = v229 and Vector3.new(v186, v186, v186) or Vector3.new(2, 2, 1)
+			else
+				hrp.Size = v230 and Vector3.new(v232, v232, v232) or Vector3.new(2, 2, 1)
+			end
+		end
+	end
+end
+
+do
+	v248(v108.Heartbeat:Connect(function()
+		if v143 and (v229 or v230) then
+			v317()
+		end
+	end))
+end
+
+devirt_locals_1.v352 = v248
+local v353 = 0
+
+do
+	devirt_locals_1.v352(v108.RenderStepped:Connect(function(dt)
+		if not v143 then
+			return
+		end
+		local char = v127.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if hum and fear_custom_walk_speed ~= nil and not fear_master_state.active then
+			fear_apply_custom_walk_speed(hum)
+		end
+		if v198 and hum and hrp and hum.MoveDirection.Magnitude > 0 then
+			hrp.CFrame = hrp.CFrame + hum.MoveDirection * v199 * dt * 25
+		end
+	end))
+end
+
+devirt_locals_1.v370 = function(a14, a15)
+	local delta = a15 - a14.Position
+	if delta.Magnitude < 0.001 then
+		return
+	end
+	local step = delta.Unit * math.min(v185, delta.Magnitude)
+	local pos = a14.Position + step
+	a14.CFrame = CFrame.new(Vector3.new(pos.X, a15.Y, pos.Z))
+end
+
+devirt_locals_1.v387 = {}
+local v388 = 26
+devirt_locals_1.v389 = 24
+
+devirt_locals_1.v390 = function(a16, a17, a18, a19)
+	local delta = a17 - a16.Position
+	if delta.Magnitude < 0.05 then
+		return
+	end
+	local velMag = a19 and Vector3.new(a19.X, 0, a19.Z).Magnitude or 0
+	local speed = math.clamp(velMag, devirt_locals_1.v389, v388)
+	local moveDist = math.min(speed * a18, delta.Magnitude)
+	local pos = a16.Position + delta.Unit * moveDist
+	a16.CFrame = CFrame.new(Vector3.new(pos.X, a17.Y, pos.Z))
+end
+
+devirt_locals_1.v406 = setmetatable(devirt_locals_1.v387, { __mode = "k" })
+
+devirt_locals_1.v407 = function(a20)
+	local amt = v184 == 0 and 0.1 or v184
+	if not a20 then
+		return Vector3.new(amt, 0, 0)
+	end
+	local ok, rv = pcall(function()
+		return a20.CFrame.RightVector
+	end)
+	if not ok or not rv then
+		return Vector3.new(amt, 0, 0)
+	end
+	return rv * amt
+end
+
+devirt_locals_1.v417 = function(a21)
+	if not a21 or not a21.Parent then
+		return Vector3.new()
+	end
+	local now = tick()
+	local pos = a21.Position
+	local prev = devirt_locals_1.v406[a21]
+	local vel = Vector3.new()
+	if prev and (now - prev.t > 0.01) then
+		vel = (pos - prev.pos) / (now - prev.t)
+	end
+	devirt_locals_1.v406[a21] = { pos = pos, t = now }
+	local flatVel = Vector3.new(vel.X, 0, vel.Z)
+	if flatVel.Magnitude > v388 and flatVel.Magnitude > 0.001 then
+		flatVel = flatVel.Unit * v388
+	end
+	return flatVel
+end
+
+devirt_locals_1.v437 = function(a22)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = v127.Character and { v127.Character } or {}
+	local hit = workspace:Raycast(a22 + Vector3.new(0, 5, 0), Vector3.new(0, -200, 0), params)
+	return hit and hit.Position.Y or nil
+end
+
+local v451 = false
+devirt_locals_1.v452 = devirt_locals_1.v437
+
+local function v453(a23)
+	if not v189 or not a23 or not a23.Parent then
+		return a23 and a23.Position or Vector3.new()
+	end
+	local pos = a23.Position + devirt_locals_1.v417(a23) * v190
+	if v451 then
+		local groundY = devirt_locals_1.v452(pos)
+		if groundY then
+			pos = Vector3.new(pos.X, groundY + 2, pos.Z)
+		end
+	end
+	return pos
+end
+
+local v466 = devirt_locals_1.v407
+
+devirt_locals_1.v467 = function(a24)
+	local char = a24 and a24.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	return hrp and v453(hrp) or nil
+end
+
+devirt_locals_1.v475 = function(a25, a26)
+	if not a26 or not v143 then
+		return
+	end
+	local char = v127.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local targetPos = devirt_locals_1.v467(a26)
+	if not hrp or not targetPos then
+		return
+	end
+	v246 = v246 + devirt_locals_1.v244 * a25
+	local offset = Vector3.new(math.cos(v246) * devirt_locals_1.v235, devirt_locals_1.v245, math.sin(v246) * devirt_locals_1.v235)
+	local goal = CFrame.new(targetPos + offset + Vector3.new(0, v184, 0), targetPos)
+	hrp.CFrame = hrp.CFrame:Lerp(goal, math.clamp(a25 * 35, 0.1, 1))
+end
+
+devirt_locals_1.v494 = function(a27, a28)
+	if not a28 or not v143 then
+		return
+	end
+	local char = v127.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local tChar = a28.Character
+	local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+	local targetPos = devirt_locals_1.v467(a28)
+	if not hrp or not tHrp or not targetPos then
+		return
+	end
+	v163.angle = v163.angle + 22 * a27
+	local lowHp = false
+	if v148 then
+		local tHum = tChar:FindFirstChildOfClass("Humanoid")
+		lowHp = tHum ~= nil and tHum.Health >= 0 and tHum.Health <= 3
+	end
+	local r, yr
+	if lowHp then
+		r, yr = v163.near, v163.near
+	else
+		v163.phase = v163.phase + 5 * a27
+		local wave = 0.5 + 0.5 * math.sin(v163.phase)
+		r = v163.near + (v163.range - v163.near) * wave
+		yr = v163.near + (v163.yrange - v163.near) * wave
+	end
+	local localOffset = Vector3.new(math.cos(v163.angle) * r, math.sin(v163.angle * 1.3) * yr, math.sin(v163.angle * 0.8 + 1.2) * r)
+	hrp.CFrame = CFrame.new(targetPos + tHrp.CFrame:VectorToWorldSpace(localOffset) + Vector3.new(0, v184, 0), targetPos)
+	hrp.AssemblyLinearVelocity = Vector3.zero
+end
+
+task.spawn(function()
+	while v143 do
+		if v233 and not v183 then
+			pcall(function()
+				v105.CombatRemote:FireServer("M1")
+			end)
+		end
+		v108.Heartbeat:Wait()
+	end
+end)
+
+task.spawn(function()
+	while v143 do
+		if devirt_locals_1.v234 and not v183 then
+			pcall(function()
+				v105.CombatRemote:FireServer("M2")
+			end)
+		end
+		task.wait()
+	end
+end)
+
+task.spawn(function()
+	while v143 do
+		if v187 or v183 then
+			pcall(function()
+				v105.CombatRemote:FireServer("Block")
+			end)
+		end
+		task.wait(0.05)
+	end
+end)
+
+devirt_locals_1.v557 = 180
+devirt_locals_1.v558 = 3
+
+devirt_locals_1.v559 = function(a29, a30)
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return nil
+	end
+	local ray = cam:ViewportPointToRay(a29, a30)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = v127.Character and { v127.Character } or {}
+	pcall(function()
+		params.IgnoreWater = true
+	end)
+	return workspace:Raycast(ray.Origin, ray.Direction * 3000, params)
+end
+
+do
+	local function v574()
+		task.spawn(function()
+			task.wait(0.12)
+			for _ = 1, 3 do
+				pcall(function()
+					local remote = v105:WaitForChild("CombatRemote", 2)
+					if remote then
+						remote:FireServer("Unblock")
+					end
+				end)
+				task.wait(0.05)
+			end
+		end)
+	end
+
+	local v580 = {
+		[Enum.AnimationPriority.Core] = true,
+		[Enum.AnimationPriority.Idle] = true,
+		[Enum.AnimationPriority.Movement] = true,
+	}
+	local v581 = {}
+
+	local function v582(a31)
+		local hum = a31 and a31:FindFirstChildOfClass("Humanoid")
+		return hum and hum:FindFirstChildOfClass("Animator")
+	end
+
+	local function v593(a32)
+		local name = (a32.Animation and a32.Animation.Name) or a32.Name or ""
+		return tostring(name):lower()
+	end
+
+	local function v600(a33)
+		if a33.Animation and a33.Animation.AnimationId ~= "" then
+			return a33.Animation.AnimationId
+		end
+		return a33.Name
+	end
+
+	local v611 = v593
+
+	local function v612(a34)
+		local anim = v582(a34)
+		if not anim then
+			return
+		end
+		for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+			if not v580[track.Priority] and not v611(track):find("grip", 1, true) then
+				v581[v600(track)] = true
+			end
+		end
+	end
+
+	local function v625(a35)
+		if not a35 then
+			return false
+		end
+		local hum = a35:FindFirstChildOfClass("Humanoid")
+		local hrp = a35:FindFirstChild("HumanoidRootPart")
+		if hrp and hrp.Anchored then
+			return true
+		end
+		if hum and (hum.PlatformStand or hum.WalkSpeed == 0) then
+			return true
+		end
+		return false
+	end
+
+	local function v638(a36, a37)
+		local anim = v582(a36)
+		if not anim then
+			return
+		end
+		for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+			if v611(track):find("grip", 1, true) or (not v580[track.Priority] and not v581[v600(track)]) then
+				table.insert(a37, track)
+			end
+		end
+	end
+
+	local function v656(a38)
+		if not a38 then
+			return false
+		end
+		local hum = a38:FindFirstChildOfClass("Humanoid")
+		for _, inst in ipairs({ a38, hum, a38:FindFirstChild("HumanoidRootPart") }) do
+			if inst then
+				for k, v in pairs(inst:GetAttributes()) do
+					if tostring(k):lower():find("grip", 1, true) and v then
+						return true
+					end
+				end
+				for _, ch in ipairs(inst:GetChildren()) do
+					if tostring(ch.Name):lower():find("grip", 1, true) then
+						if not ch:IsA("BoolValue") or ch.Value then
+							return true
+						end
+					end
+				end
+			end
+		end
+		return false
+	end
+
+	local v682 = v625
+	local v683 = v656
+	local v684 = false
+	local v685 = 0
+	local v686 = 0
+	local v687 = nil
+	local v688 = {}
+	local v689 = false
+
+	local function v690(a39)
+		if v683(v127.Character) or v683(a39 and a39.Character) then
+			return true
+		end
+		for _, tr in ipairs(v688) do
+			local ok, playing = pcall(function()
+				return tr.IsPlaying
+			end)
+			if ok and playing then
+				return true
+			end
+		end
+		if v689 and v682(v127.Character) then
+			return true
+		end
+		local tracks = {}
+		v638(v127.Character, tracks)
+		v638(a39 and a39.Character, tracks)
+		return #tracks > 0
+	end
+
+	local v717 = false
+	local v718 = false
+	local v719 = 0
+	local v720 = v690
+	local v721 = v574
+
+	task.spawn(function()
+		local wasGripping = false
+		while v143 do
+			local grippingNow = false
+			local targetPlr = (v148 and typeof(v145) == "Instance") and v145 or nil
+			local tChar = targetPlr and targetPlr.Character
+			local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+			local nearDeath = tHum ~= nil and tHum.Health >= 0 and tHum.Health <= 3
+
+			if not targetPlr then
+				v684 = false
+				v718 = false
+			elseif v684 then
+				if v720(targetPlr) then
+					v686 = tick()
+				end
+				if tChar ~= v687 or not tHum or tHum.Health <= 0 or (tick() - v685 > devirt_locals_1.v557) or (tick() - v686 > devirt_locals_1.v558) then
+					v684 = false
+					v718 = false
+					v719 = tick()
+				else
+					grippingNow = true
+				end
+			elseif nearDeath then
+				if not v718 then
+					v718 = true
+					v717 = v682(v127.Character)
+				end
+				local myHrp = v127.Character and v127.Character:FindFirstChild("HumanoidRootPart")
+				local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+				if myHrp and tHrp and (myHrp.Position - tHrp.Position).Magnitude <= v182.range and (tick() - v719 >= v182.retry) then
+					v719 = tick()
+					pcall(function()
+						v105.CombatRemote:FireServer("Grip")
+					end)
+				end
+				local tracks = {}
+				v638(v127.Character, tracks)
+				v638(tChar, tracks)
+				local selfDisabled = (not v717) and v682(v127.Character)
+				local gripFlag = v683(v127.Character) or v683(tChar)
+				if #tracks > 0 or selfDisabled or gripFlag then
+					local now = tick()
+					v684 = true
+					v685 = now
+					v686 = now
+					grippingNow = true
+					v687 = tChar
+					v688 = tracks
+					v689 = selfDisabled
+				end
+			else
+				v718 = false
+				v612(v127.Character)
+				v612(tChar)
+			end
+
+			v183 = grippingNow
+			if wasGripping and not grippingNow then
+				v721()
+			end
+			wasGripping = grippingNow
+			task.wait()
+		end
+	end)
+end
+
+devirt_locals_1.v780 = task.spawn
+devirt_locals_1.v781 = function()
+	local blocked = "dappydrippz"
+	local function checkPlr(plr)
+		if not plr or plr == v127 then
+			return
+		end
+		local n = tostring(plr.Name):lower()
+		local dn = tostring(plr.DisplayName):lower()
+		if n == blocked or dn == blocked then
+			task.wait(0.2)
+			v127:Kick("\nAuto-left: blacklisted user joined: " .. tostring(plr.Name))
+		end
+	end
+	for _, plr in ipairs(v103:GetPlayers()) do
+		checkPlr(plr)
+	end
+	v248(v103.PlayerAdded:Connect(checkPlr))
+end
+
+local v799 = nil
+devirt_locals_1.v780(devirt_locals_1.v781)
+
+devirt_locals_1.v800 = function()
+	if not v143 then
+		return
+	end
+	local char = v127.Character
+	if not char or not char.Parent then
+		return
+	end
+	local hrp = char:FindFirstChild("HumanoidRootPart") or char:WaitForChild("HumanoidRootPart", 2)
+	if not hrp then
+		return
+	end
+	if char:FindFirstChild("VoidRunning") then
+		char.VoidRunning:Destroy()
+	end
+	local tag = Instance.new("BoolValue")
+	tag.Name = "VoidRunning"
+	tag.Parent = char
+
+	for _, desc in ipairs(char:GetDescendants()) do
+		if desc:IsA("BasePart") then
+			desc.CanCollide = false
+		end
+	end
+	pcall(function()
+		hrp.Anchored = false
+	end)
+
+	local speed = 1000
+	local conn
+	conn = v108.RenderStepped:Connect(function(dt)
+		if not v143 or not char or not char.Parent or not hrp.Parent or not tag.Parent then
+			if conn then
+				conn:Disconnect()
+			end
+			return
+		end
+		if hrp.Anchored then
+			pcall(function()
+				hrp.Anchored = false
+			end)
+		end
+		char:PivotTo(char:GetPivot() - Vector3.new(0, speed * dt, 0))
+		hrp.AssemblyLinearVelocity = Vector3.new(0, -speed, 0)
+		if hrp.Position.Y < -500 then
+			if conn then
+				conn:Disconnect()
+			end
+			tag:Destroy()
+		end
+	end)
+	v248(conn)
+	task.wait(0.65)
+	if conn then
+		pcall(function()
+			conn:Disconnect()
+		end)
+	end
+	if tag and tag.Parent then
+		tag:Destroy()
+	end
+end
+
+devirt_locals_1.v845 = function()
+	local char = v127.Character
+	return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+local v850 = 0
+devirt_locals_1.v851 = devirt_locals_1.v800
+
+local function v852(oldChar, timeout)
+	local start = tick()
+	while v143 and (tick() - start < timeout) do
+		local curChar = v127.Character
+		local hum = curChar and curChar:FindFirstChildOfClass("Humanoid")
+		if curChar and curChar ~= oldChar and curChar:FindFirstChild("HumanoidRootPart") and hum and hum.Health > 0 then
+			return curChar
+		end
+		task.wait(0.05)
+	end
+	return v127.Character
+end
+
+local function fear_force_reset_character(char)
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return
+	end
+	pcall(function()
+		hum.Health = 0
+	end)
+	pcall(function()
+		hum:ChangeState(Enum.HumanoidStateType.Dead)
+	end)
+	pcall(function()
+		char:BreakJoints()
+	end)
+end
+
+local function fear_trigger_auto_voiddrop(char)
+	if fear_voiddrop_in_progress or not v143 or not char or not char.Parent then
+		return
+	end
+	local now = tick()
+	if now - fear_last_auto_voiddrop_time < 1.0 then
+		return
+	end
+	fear_last_auto_voiddrop_time = now
+	fear_voiddrop_in_progress = true
+	fear_pending_respawn_tp = true
+
+	task.spawn(function()
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			pcall(function()
+				hum.PlatformStand = false
+				hum.Sit = false
+			end)
+		end
+
+		pcall(function()
+			devirt_locals_1.v851()
+		end)
+
+		local start = tick()
+		while v143 and char.Parent and v127.Character == char and (tick() - start < 1.2) do
+			local hrp = char:FindFirstChild("HumanoidRootPart")
+			if not hrp then
+				break
+			end
+			if hrp.Position.Y < -500 then
+				break
+			end
+			pcall(function()
+				hrp.Anchored = false
+				char:PivotTo(char:GetPivot() - Vector3.new(0, 120, 0))
+				hrp.AssemblyLinearVelocity = Vector3.new(0, -1000, 0)
+			end)
+			task.wait(0.03)
+		end
+
+		local respawned = v852(char, 3.0)
+		if respawned == char and char.Parent then
+			fear_force_reset_character(char)
+			v852(char, 5)
+		end
+		fear_voiddrop_in_progress = false
+	end)
+end
+
+devirt_locals_1.v873 = function()
+	local char = v127.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if hum and hum.Health > 0 then
+		devirt_locals_1.v851()
+		if v852(char, 3.5) == char then
+			fear_force_reset_character(char)
+			v852(char, 6)
+		end
+	else
+		if char then
+			fear_force_reset_character(char)
+		end
+		v852(char, 6)
+	end
+	task.wait(0.05)
+end
+
+local v885 = devirt_locals_1.v845
+local v886 = devirt_locals_1.v873
+local v887 = { m1 = 0.04, m2 = 0.15 }
+local v888 = nil
+local v889 = 0
+
+devirt_locals_1.v890 = function()
+	local target = v145
+	if target and not target.Parent and v193 then
+		local found = v250(v193)
+		if found then
+			target = found
+			v145 = found
+		end
+	end
+	local char = (target and target.Parent) and target.Character
+	return char and char:FindFirstChild("HumanoidRootPart") or nil
+end
+
+devirt_locals_1.v903 = function(a44)
+	local char = v127.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local anim = hum and hum:FindFirstChildOfClass("Animator")
+	local hits = 0
+	local lastHitTime = tick()
+	local conn
+	if anim then
+		conn = anim.AnimationPlayed:Connect(function(track)
+			local p = track.Priority
+			if p ~= Enum.AnimationPriority.Core and p ~= Enum.AnimationPriority.Idle and p ~= Enum.AnimationPriority.Movement then
+				hits = hits + 1
+				lastHitTime = tick()
+			end
+		end)
+	end
+	local start = tick()
+	local swings = 0
+	while v143 and a44() do
+		local curChar = v127.Character
+		local curHum = curChar and curChar:FindFirstChildOfClass("Humanoid")
+		if not curHum or curHum.Health <= 0 then
+			break
+		end
+		if anim then
+			if hits >= 5 or (tick() - start > 8) or (tick() - lastHitTime > 1.5) then
+				break
+			end
+		elseif swings >= 5 then
+			break
+		end
+		pcall(function()
+			v105.CombatRemote:FireServer("M1")
+		end)
+		swings = swings + 1
+		task.wait(v887.m1)
+	end
+	if conn then
+		conn:Disconnect()
+	end
+	task.wait(0.15)
+end
+
+local v943 = nil
+local v944 = false
+local v945 = 0
+local v946 = 8
+local v947 = nil
+
+devirt_locals_1.v948 = function(a46)
+	while v143 and v945 == a46 and (v183 or v149) do
+		task.wait(0.1)
+	end
+end
+
+devirt_locals_1.v956 = devirt_locals_1.v890
+local v957 = {}
+devirt_locals_1.v958 = devirt_locals_1.v948
+local v959 = devirt_locals_1.v903
+
+devirt_locals_1.v960 = function()
+	v945 = v945 + 1
+	local gen = v945
+	local isAttack = v144 == "attack"
+	task.spawn(function()
+		if not isAttack then
+			v944 = true
+			pcall(v886)
+			if v945 == gen then
+				v944 = false
+			end
+		end
+		while v143 and v945 == gen and v145 do
+			devirt_locals_1.v958(gen)
+			local tHrp = devirt_locals_1.v956()
+			local myHrp = v885()
+			local myChar = v127.Character
+			local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+			if not tHrp or not myHrp or not myHum or myHum.Health <= 0 then
+				task.wait(0.1)
+			elseif isAttack then
+				v944 = false
+				if (myHrp.Position - v453(tHrp)).Magnitude <= v946 then
+					v251()
+					pcall(function()
+						v105.CombatRemote:FireServer("M2")
+					end)
+					task.wait(v887.m2)
+					v959(function()
+						return v945 == gen
+					end)
+					task.wait(math.max(v889, 0.1))
+				else
+					task.wait(0.1)
+				end
+			else
+				v944 = false
+				myHrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+				myHrp.AssemblyLinearVelocity = Vector3.zero
+				task.wait(0.05)
+				v251()
+				pcall(function()
+					v105.CombatRemote:FireServer("M2")
+				end)
+				task.wait(v887.m2)
+				v959(function()
+					return v945 == gen
+				end)
+				local waitStart = tick()
+				while v945 == gen and v143 and (tick() - waitStart < v889) do
+					task.wait(0.05)
+				end
+				if v945 == gen and v143 then
+					v944 = true
+					pcall(v886)
+					v944 = false
+				end
+			end
+		end
+		if v945 == gen then
+			v944 = false
+		end
+	end)
+end
+
+devirt_locals_1.v991 = devirt_locals_1.v960
+devirt_locals_1.v992 = tick
+devirt_locals_1.v994 = devirt_locals_1.v992()
+
+local function fear_walk_follow_to_pos(hum, hrp, targetPos, speed)
+	if not hum or not hrp or not targetPos then
+		return
+	end
+	if fear_master_state.savedWalkSpeed == nil then
+		fear_master_state.savedWalkSpeed = hum.WalkSpeed
+	end
+	hum.PlatformStand = false
+	hum.Sit = false
+	local desiredSpeed = fear_custom_walk_speed or speed or fear_master_state.walkSpeed
+	if hum.WalkSpeed ~= desiredSpeed then
+		pcall(function()
+			hum.WalkSpeed = desiredSpeed
+		end)
+	end
+
+	local flatTarget = Vector3.new(targetPos.X, hrp.Position.Y, targetPos.Z)
+	local delta = flatTarget - hrp.Position
+	if delta.Magnitude > 1.25 then
+		hum:MoveTo(targetPos)
+	end
+end
+
+local function fear_get_master_player()
+	local plr = fear_master_state.master
+	if plr and plr.Parent and plr:IsDescendantOf(v103) then
+		return plr
+	end
+	if fear_master_state.masterName then
+		local found = v250(fear_master_state.masterName)
+		if found then
+			fear_master_state.master = found
+			return found
+		end
+	end
+	return nil
+end
+
+local function fear_is_immune_player(plr)
+	if not plr or plr == v127 then
+		return true
+	end
+	if v247[plr] or table.find(v197, plr) then
+		return true
+	end
+	if plr == fear_master_state.master then
+		return true
+	end
+	if fear_shield and fear_is_fear_user(plr) then
+		return true
+	end
+	return false
+end
+
+local function fear_find_nearest_enemy_near_master(masterHrp, radius)
+	if not masterHrp then
+		return nil
+	end
+	local bestPlr = nil
+	local bestHrp = nil
+	local bestDist = radius
+	for _, plr in ipairs(v103:GetPlayers()) do
+		if not fear_is_immune_player(plr) then
+			local char = plr.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local hrp = char and char:FindFirstChild("HumanoidRootPart")
+			if hum and hum.Health > 0 and hrp then
+				local d = (hrp.Position - masterHrp.Position).Magnitude
+				if d <= bestDist then
+					bestDist = d
+					bestPlr = plr
+					bestHrp = hrp
+				end
+			end
+		end
+	end
+	return bestPlr, bestHrp, bestDist
+end
+
+local function fear_run_normal_combo()
+	if fear_master_state.comboRunning then
+		return
+	end
+	fear_master_state.comboRunning = true
+	fear_master_state.blockingCooldown = false
+	fear_send_unblock()
+	task.spawn(function()
+		v251()
+		pcall(function()
+			v105.CombatRemote:FireServer("M2")
+		end)
+		task.wait(v887.m2)
+		local swings = 0
+		while v143 and fear_master_state.active and swings < 5 do
+			local myChar = v127.Character
+			local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+			if not myHum or myHum.Health <= 0 or v183 or v149 or v944 then
+				break
+			end
+			pcall(function()
+				v105.CombatRemote:FireServer("M1")
+			end)
+			swings = swings + 1
+			task.wait(v887.m1)
+		end
+
+		local cooldownDuration = math.max(v889, 0.15)
+		local cdEnd = tick() + cooldownDuration
+		fear_master_state.lastAttackTime = tick()
+		fear_master_state.comboRunning = false
+		fear_master_state.blockingCooldown = true
+
+		while v143 and fear_master_state.active and tick() < cdEnd do
+			if tick() - fear_master_state.lastBlockPulse >= 0.08 then
+				fear_master_state.lastBlockPulse = tick()
+				pcall(function()
+					v105.CombatRemote:FireServer("Block")
+				end)
+			end
+			task.wait(0.05)
+		end
+
+		fear_master_state.blockingCooldown = false
+		fear_send_unblock()
+	end)
+end
+
+devirt_locals_1.v995 = function()
+	if not v143 then
+		return
+	end
+	if v142 then
+		v142:Disconnect()
+	end
+	v142 = v108.Heartbeat:Connect(function()
+		if not v143 or not v191 then
+			return
+		end
+		local now = tick()
+		local dt = now - devirt_locals_1.v994
+		devirt_locals_1.v994 = now
+		if v149 or v183 or v944 or devirt_locals_1.v146 then
+			return
+		end
+		local char = v127.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if not hum or not hrp then
+			return
+		end
+
+		if fear_master_state.active then
+			local masterPlr = fear_get_master_player()
+			local mChar = masterPlr and masterPlr.Character
+			local mHrp = mChar and mChar:FindFirstChild("HumanoidRootPart")
+			if mHrp then
+				local enemyPlr, enemyHrp = fear_find_nearest_enemy_near_master(mHrp, fear_master_state.guardRadius)
+				if not fear_master_state.hasSnapped then
+					fear_master_state.hasSnapped = true
+				end
+
+				if enemyPlr and enemyHrp then
+					local attackPos = v453(enemyHrp)
+					fear_walk_follow_to_pos(hum, hrp, attackPos, fear_master_state.walkSpeed)
+					if (hrp.Position - enemyHrp.Position).Magnitude <= v946 + 4 then
+						if not fear_master_state.comboRunning and not fear_master_state.blockingCooldown and (now - fear_master_state.lastAttackTime >= math.max(v889, 0.15)) then
+							fear_run_normal_combo()
+						end
+					end
+				else
+					local backLeftPos = fear_get_master_back_left_pos(mHrp, fear_master_state.nearDistance)
+					local centerPos = v189 and (backLeftPos + devirt_locals_1.v417(mHrp) * v190) or backLeftPos
+					fear_walk_follow_to_pos(hum, hrp, centerPos, fear_master_state.walkSpeed)
+				end
+				return
+			end
+		else
+			fear_restore_walk_speed()
+		end
+
+		if v144 ~= "idle" then
+			local tHrp = devirt_locals_1.v956()
+			if not tHrp then
+				return
+			end
+			local tChar = tHrp.Parent
+			if v148 and tChar then
+				local tHum = tChar:FindFirstChildOfClass("Humanoid")
+				if tHum and tHum.Health >= 0 and tHum.Health <= 3 then
+					hrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+					hrp.AssemblyLinearVelocity = Vector3.zero
+					return
+				end
+			end
+			if v144 == "orbit" then
+				devirt_locals_1.v475(dt, v145)
+			elseif v144 == "spiral" then
+				devirt_locals_1.v494(dt, v145)
+			elseif v144 == "voikill" then
+				hrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+			elseif v144 == "attack" then
+				local goalPos = v453(tHrp) + v466(tHrp)
+				local dist = (hrp.Position - goalPos).Magnitude
+				if v943 and dist < v943 - 0.5 then
+					v888 = nil
+				else
+					v888 = v888 or now
+				end
+				v943 = dist
+				if v888 and (now - v888 > 2.5) then
+					hrp.CFrame = CFrame.new(goalPos)
+					hrp.AssemblyLinearVelocity = Vector3.zero
+					v888 = nil
+					v943 = nil
+				else
+					devirt_locals_1.v390(hrp, goalPos, dt, devirt_locals_1.v417(tHrp))
+				end
+			end
+		else
+			local fChar = v141 and v141.Character
+			local fHrp = fChar and fChar:FindFirstChild("HumanoidRootPart")
+			if fHrp then
+				devirt_locals_1.v370(hrp, fHrp.Position + Vector3.new(0, v184, 8))
+			end
+		end
+	end)
+	v248(v142)
+end
+
+v888 = nil
+v943 = nil
+local v1041 = devirt_locals_1.v995
+v1041()
+
+do
+	local lastShieldBlock = 0
+	v248(v108.Heartbeat:Connect(function()
+		if not v143 or not fear_shield then
+			return
+		end
+		local myHrp = v885()
+		if not myHrp then
+			return
+		end
+		local nearFear = false
+		for _, plr in ipairs(v103:GetPlayers()) do
+			if fear_is_fear_user(plr) then
+				local char = plr.Character
+				local hrp = char and char:FindFirstChild("HumanoidRootPart")
+				if char then
+					for _, part in ipairs(char:GetDescendants()) do
+						if part:IsA("BasePart") then
+							part.CanCollide = false
+						end
+					end
+				end
+				if hrp then
+					local dist = (myHrp.Position - hrp.Position).Magnitude
+					if dist < fear_shield_radius then
+						nearFear = true
+					end
+				end
+				if v145 == plr then
+					v145 = nil
+					v144 = "idle"
+				end
+			end
+		end
+		if nearFear and (tick() - lastShieldBlock >= 0.12) then
+			lastShieldBlock = tick()
+			pcall(function()
+				v105.CombatRemote:FireServer("Block")
+			end)
+		end
+	end))
+end
+
+do
+	local cryKeywords = { "cry", "sob", "weep", "tears", "sad", "sniff", "whimper" }
+	local blockedAnimIds = {}
+	local lastStrip = 0
+
+	local function hasCryKeyword(s)
+		if type(s) ~= "string" or s == "" then
+			return false
+		end
+		local low = s:lower()
+		for _, kw in ipairs(cryKeywords) do
+			if low:find(kw, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function isCryTrack(track)
+		local anim = track and track.Animation
+		local animId = anim and tostring(anim.AnimationId or "") or ""
+		if animId ~= "" and blockedAnimIds[animId] then
+			return true
+		end
+		local name = (anim and anim.Name) or (track and track.Name) or ""
+		if hasCryKeyword(name) then
+			if animId ~= "" then
+				blockedAnimIds[animId] = true
+			end
+			return true
+		end
+		local ok, info = pcall(function()
+			if animId ~= "" and game:GetService("MarketplaceService").GetProductInfo then
+				local numericId = tonumber(animId:match("%d+"))
+				if numericId then
+					return game:GetService("MarketplaceService"):GetProductInfo(numericId)
+				end
+			end
+			return nil
+		end)
+		if ok and info and hasCryKeyword(info.Name) then
+			if animId ~= "" then
+				blockedAnimIds[animId] = true
+			end
+			return true
+		end
+		return false
+	end
+
+	local function stopCryTracks(char)
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local anim = hum and hum:FindFirstChildOfClass("Animator")
+		if not anim then
+			return
+		end
+		for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+			if isCryTrack(track) then
+				pcall(function()
+					track:Stop(0)
+					track:AdjustWeight(0, 0)
+				end)
+			end
+		end
+	end
+
+	local function stripCryInstances(root)
+		if not root then
+			return
+		end
+		for _, desc in ipairs(root:GetDescendants()) do
+			local n = tostring(desc.Name or "")
+			if desc:IsA("TextLabel") or desc:IsA("TextButton") then
+				local ok, txt = pcall(function()
+					return desc.Text
+				end)
+				if ok and (hasCryKeyword(txt) or hasCryKeyword(n)) then
+					pcall(function()
+						desc.Visible = false
+					end)
+				end
+			elseif desc:IsA("BillboardGui") or desc:IsA("ScreenGui") then
+				if hasCryKeyword(n) then
+					pcall(function()
+						desc.Enabled = false
+					end)
+				end
+			elseif desc:IsA("ParticleEmitter") or desc:IsA("Beam") or desc:IsA("Trail") then
+				if hasCryKeyword(n) then
+					pcall(function()
+						desc.Enabled = false
+					end)
+				end
+			elseif desc:IsA("Sound") then
+				local soundId = tostring(desc.SoundId or "")
+				if hasCryKeyword(n) or hasCryKeyword(soundId) then
+					pcall(function()
+						desc.Playing = false
+						desc.Volume = 0
+						desc:Stop()
+					end)
+				end
+			elseif desc:IsA("Animation") then
+				local animId = tostring(desc.AnimationId or "")
+				if hasCryKeyword(n) or (animId ~= "" and blockedAnimIds[animId]) then
+					pcall(function()
+						desc.AnimationId = ""
+					end)
+				end
+			end
+		end
+	end
+
+	local function hookAnimator(char)
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local anim = hum and hum:FindFirstChildOfClass("Animator")
+		if not anim or anim:GetAttribute("FearAntiCryHooked") then
+			return
+		end
+		anim:SetAttribute("FearAntiCryHooked", true)
+		v248(anim.AnimationPlayed:Connect(function(track)
+			if not v143 or not fear_anticry then
+				return
+			end
+			if isCryTrack(track) then
+				pcall(function()
+					track:Stop(0)
+					track:AdjustWeight(0, 0)
+				end)
+			end
+		end))
+	end
+
+	v248(v108.Heartbeat:Connect(function()
+		if not v143 or not fear_anticry then
+			return
+		end
+		local char = v127.Character
+		if char then
+			hookAnimator(char)
+			stopCryTracks(char)
+			if tick() - lastStrip >= 0.35 then
+				stripCryInstances(char)
+			end
+		end
+		if tick() - lastStrip >= 0.35 then
+			lastStrip = tick()
+			stripCryInstances(v127:FindFirstChild("PlayerGui"))
+			pcall(function()
+				stripCryInstances(v129())
+			end)
+		end
+	end))
+end
+
+devirt_locals_1.v1042 = function()
+	fear_master_state.active = false
+	fear_master_state.tpGen = fear_master_state.tpGen + 1
+	fear_restore_walk_speed()
+	v945 = v945 + 1
+	v944 = false
+	v144 = "stop"
+	v145 = nil
+end
+
+local v1043 = false
+local v1044 = 0
+
+devirt_locals_1.v1086 = function(a47)
+	if tick() - v353 < 1 then
+		return
+	end
+	v353 = tick()
+	v944 = true
+	pcall(v886)
+	local myHrp = v885()
+	if myHrp then
+		myHrp.CFrame = CFrame.new(a47 + Vector3.new(0, 3, 0))
+		myHrp.AssemblyLinearVelocity = Vector3.zero
+	end
+	v944 = false
+end
+
+local v1090 = false
+local v1091 = 0
+
+devirt_locals_1.v1092 = function()
+	local pool = {}
+	for _, plr in ipairs(v103:GetPlayers()) do
+		if plr ~= v127 and not v247[plr] then
+			local char = plr.Character
+			if char and char:FindFirstChild("HumanoidRootPart") then
+				table.insert(pool, plr)
+			end
+		end
+	end
+	if #pool == 0 then
+		return nil
+	end
+	if #pool > 1 and v799 then
+		local filtered = {}
+		for _, plr in ipairs(pool) do
+			if plr ~= v799 then
+				table.insert(filtered, plr)
+			end
+		end
+		if #filtered > 0 then
+			pool = filtered
+		end
+	end
+	return pool[math.random(1, #pool)]
+end
+
+devirt_locals_1.v1115 = devirt_locals_1.v1092
+
+devirt_locals_1.v1116 = function()
+	local gen = v1091
+	task.spawn(function()
+		while v143 and v1090 and v1091 == gen do
+			local target = devirt_locals_1.v1115()
+			if not target then
+				task.wait(0.5)
+			else
+				v799 = target
+				local tChar = target.Character
+				local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+				local myHrp = v885()
+				if not tHrp or not myHrp then
+					task.wait(0.3)
+				else
+					local hb = v108.Heartbeat:Connect(function()
+						if v1091 ~= gen or not v1090 then
+							return
+						end
+						local c = (target and target.Parent) and target.Character
+						local h = c and c:FindFirstChild("HumanoidRootPart")
+						local m = v885()
+						if h and m then
+							m.CFrame = CFrame.new(v453(h) + v466(h), h.Position)
+							m.AssemblyLinearVelocity = Vector3.zero
+						end
+					end)
+					task.wait(0.05)
+					v251()
+					pcall(function()
+						v105.CombatRemote:FireServer("M2")
+					end)
+					task.wait(v887.m2)
+					v959(function()
+						return v1090 and v1091 == gen
+					end)
+					hb:Disconnect()
+					if v1091 == gen and v1090 then
+						pcall(v886)
+					end
+				end
+			end
+		end
+	end)
+end
+
+devirt_locals_1.v1155 = devirt_locals_1.v1116
+
+devirt_locals_1.v1156 = function(a48)
+	v850 = v850 + 1
+	local gen = v850
+	v947 = true
+	v957 = a48
+	task.spawn(function()
+		local idx = 1
+		while v143 and v947 and v850 == gen and #v957 > 0 do
+			local target = v250(v957[idx])
+			local tChar = target and target.Character
+			local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+			local myHrp = v885()
+			if tHrp and myHrp then
+				myHrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+				myHrp.AssemblyLinearVelocity = Vector3.zero
+				v251()
+				pcall(function()
+					v105.CombatRemote:FireServer("M2")
+				end)
+				task.wait(v887.m2)
+				v959(function()
+					return v947 and v850 == gen
+				end)
+				if v947 and v850 == gen then
+					pcall(v886)
+				end
+			else
+				task.wait(0.2)
+			end
+			if v947 and v850 == gen and #v957 > 0 then
+				idx = idx % #v957 + 1
+			end
+		end
+	end)
+end
+
+v947 = false
+v957 = {}
+devirt_locals_1.v1191 = devirt_locals_1.v1156
+
+local v1192 = false
+v353 = 0
+local v1193 = nil
+
+do
+	local v1194 = devirt_locals_1.v1086
+	local v1195 = devirt_locals_1.v559
+
+	v248(v112.TouchTap:Connect(function(positions, processed)
+		if not v143 or not v1192 or processed then
+			return
+		end
+		local pt = positions and positions[1]
+		if not pt then
+			return
+		end
+		local hit = v1195(pt.X, pt.Y)
+		if hit then
+			task.spawn(function()
+				v1194(hit.Position)
+			end)
+		end
+	end))
+
+	v248(v112.InputBegan:Connect(function(input, processed)
+		if not v143 or not v1192 or processed then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			local hit = v1195(input.Position.X, input.Position.Y)
+			if hit then
+				task.spawn(function()
+					v1194(hit.Position)
+				end)
+			end
+		end
+	end))
+end
+
+devirt_locals_1.v1218 = nil
+
+local function v1219(a53)
+	v1192 = a53 and true or false
+	if v1193 then
+		v1193.BackgroundColor3 = v1192 and Color3.fromRGB(45, 120, 200) or Color3.fromRGB(45, 45, 50)
+	end
+end
+
+devirt_locals_1.v1225 = function()
+	pcall(function()
+		local parent = v129()
+		local existing = parent:FindFirstChild("TouchToggleGui")
+		if existing then
+			existing:Destroy()
+		end
+	end)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "TouchToggleGui"
+	gui.ResetOnSpawn = false
+	gui.Parent = v129()
+	devirt_locals_1.v1218 = gui
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, 40, 0, 40)
+	btn.Position = UDim2.new(1, -60, 0.4, 0)
+	btn.BackgroundColor3 = v1192 and Color3.fromRGB(45, 120, 200) or Color3.fromRGB(45, 45, 50)
+	btn.Text = "TT"
+	btn.Font = Enum.Font.Code
+	btn.TextSize = 11
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.Active = true
+	btn.Draggable = true
+	btn.Parent = gui
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
+	v1193 = btn
+
+	btn.MouseButton1Click:Connect(function()
+		v1219(not v1192)
+	end)
+end
+
+local function fear_get_auto_tp_target()
+	if fear_master_state.active then
+		local masterPlr = fear_get_master_player()
+		if masterPlr then
+			return masterPlr
+		end
+	end
+	if typeof(v145) == "Instance" and v145:IsA("Player") and v145.Parent then
+		return v145
+	end
+	if v193 then
+		local found = v250(v193)
+		if found then
+			return found
+		end
+	end
+	return nil
+end
+
+local function fear_teleport_to_player(target, keepMasterActive)
+	if not target or not v143 then
+		return
+	end
+	fear_master_state.tpGen = fear_master_state.tpGen + 1
+	local gen = fear_master_state.tpGen
+	task.spawn(function()
+		if not keepMasterActive then
+			fear_master_state.active = false
+			fear_restore_walk_speed()
+		end
+		v944 = true
+		pcall(v886)
+		if not v143 or fear_master_state.tpGen ~= gen then
+			if not keepMasterActive then
+				v944 = false
+			end
+			return
+		end
+		local tChar = target.Character
+		local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+		local myHrp = v885()
+		if myHrp and tHrp then
+			local goalPos = keepMasterActive and (fear_get_master_back_left_pos(tHrp, fear_master_state.nearDistance) or tHrp.Position) or (tHrp.Position + v466(tHrp))
+			myHrp.CFrame = CFrame.new(goalPos, tHrp.Position)
+			myHrp.AssemblyLinearVelocity = Vector3.zero
+			myHrp.AssemblyAngularVelocity = Vector3.zero
+		end
+		v944 = false
+	end)
+end
+
+local function fear_snap_respawn_to_target(target)
+	if not target or not v143 then
+		return
+	end
+	local now = tick()
+	if now - fear_last_respawn_tp_time < 0.4 then
+		return
+	end
+	fear_last_respawn_tp_time = now
+	local char = v127.Character or v127.CharacterAdded:Wait()
+	local hrp = char and char:WaitForChild("HumanoidRootPart", 5)
+	for _ = 1, 8 do
+		if not v143 or not char or char.Parent == nil then
+			return
+		end
+		local tChar = target.Character
+		local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+		if hrp and hrp.Parent and tHrp and tHrp.Parent then
+			local goalPos = (fear_master_state.active and target == fear_get_master_player())
+				and (fear_get_master_back_left_pos(tHrp, fear_master_state.nearDistance) or tHrp.Position)
+				or (tHrp.Position + v466(tHrp))
+			hrp.CFrame = CFrame.new(goalPos, tHrp.Position)
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			hrp.AssemblyAngularVelocity = Vector3.zero
+			return
+		end
+		task.wait(0.1)
+	end
+end
+
+devirt_locals_1.v1236 = function(a54)
+	if not v143 or type(a54) ~= "table" then
+		return
+	end
+	local cmdType = a54.type
+	if cmdType == "idle" or cmdType == "attack" or cmdType == "voikill" or cmdType == "orbit" or cmdType == "spiral" or cmdType == "stop" then
+		v1090 = false
+		v1091 = v1091 + 1
+		v1043 = false
+		v1044 = v1044 + 1
+		v947 = false
+		v850 = v850 + 1
+	end
+
+	if cmdType == "idle" then
+		fear_master_state.active = false
+		fear_master_state.tpGen = fear_master_state.tpGen + 1
+		fear_restore_walk_speed()
+		v945 = v945 + 1
+		v944 = false
+		v145 = nil
+		v144 = "idle"
+		v1041()
+	elseif cmdType == "attack" or cmdType == "voikill" or cmdType == "orbit" or cmdType == "spiral" then
+		fear_master_state.active = false
+		fear_master_state.tpGen = fear_master_state.tpGen + 1
+		fear_restore_walk_speed()
+		local tgt = a54.target
+		if typeof(tgt) == "Instance" and tgt:IsA("Player") then
+			v144 = cmdType
+			v145 = tgt
+			v193 = tgt.Name
+			v1041()
+			devirt_locals_1.v991()
+		end
+	elseif cmdType == "stop" then
+		devirt_locals_1.v1042()
+	elseif cmdType == "height" then
+		v184 = a54.val
+	elseif cmdType == "orbitspeed" then
+		devirt_locals_1.v244 = a54.val
+	elseif cmdType == "orbitheight" then
+		devirt_locals_1.v245 = a54.val
+	elseif cmdType == "orbitangle" then
+		v246 = math.rad(a54.val)
+	elseif cmdType == "spiralrange" then
+		v163.range = a54.val
+	elseif cmdType == "spiralyrange" then
+		v163.yrange = a54.val
+	elseif cmdType == "spiralnear" then
+		v163.near = a54.val
+	elseif cmdType == "guardrange" or cmdType == "masterrange" then
+		fear_master_state.guardRadius = math.max(1, a54.val)
+	elseif cmdType == "masternear" or cmdType == "near" then
+		fear_master_state.nearDistance = math.max(0, a54.val)
+	elseif cmdType == "walkspeed" then
+		fear_custom_walk_speed = math.max(0, a54.val)
+		local char = v127.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum and not fear_master_state.active then
+			fear_apply_custom_walk_speed(hum)
+		end
+	elseif cmdType == "gripretry" then
+		v182.retry = a54.val
+	elseif cmdType == "griprange" then
+		v182.range = a54.val
+	elseif cmdType == "hitdelay" then
+		v887.m1 = a54.val
+	elseif cmdType == "voidtime" then
+		v889 = a54.val
+	elseif cmdType == "avoiddist" then
+		v150.distance = a54.val
+	elseif cmdType == "avoidcount" then
+		v150.count = a54.val
+	elseif cmdType == "avoidhop" then
+		v150.hop = a54.val
+	elseif cmdType == "avoidrest" then
+		v150.rest = a54.val
+	elseif cmdType == "tpwalkspeed" then
+		v199 = a54.val
+	elseif cmdType == "hitboxsize" then
+		v186 = a54.val
+		v317()
+	elseif cmdType == "predict" then
+		v189 = a54.val
+	elseif cmdType == "predictfactor" then
+		v190 = a54.val
+	elseif cmdType == "movestep" then
+		v185 = a54.val
+	elseif cmdType == "glidemax" then
+		v388 = a54.val
+	elseif cmdType == "glidemin" then
+		devirt_locals_1.v389 = a54.val
+	elseif cmdType == "immune" then
+		if typeof(a54.target) == "Instance" then
+			v247[a54.target] = true
+			if not table.find(v197, a54.target) then
+				table.insert(v197, a54.target)
+			end
+		end
+	elseif cmdType == "unimmune" then
+		if typeof(a54.target) == "Instance" then
+			v247[a54.target] = nil
+			local idx = table.find(v197, a54.target)
+			if idx then
+				table.remove(v197, idx)
+			end
+		end
+	elseif cmdType == "reset" then
+		fear_pending_respawn_tp = true
+		local tpTarget = fear_get_auto_tp_target()
+		if tpTarget then
+			fear_teleport_to_player(tpTarget, fear_master_state.active)
+		else
+			v944 = true
+			pcall(v886)
+			v944 = false
+		end
+	end
+end
+
+devirt_locals_1.v1265 = devirt_locals_1.v1225
+devirt_locals_1.v1266 = nil
+
+devirt_locals_1.v1267 = function()
+	pcall(function()
+		local parent = v129()
+		local existing = parent:FindFirstChild("VoidDropBtnGui")
+		if existing then
+			existing:Destroy()
+		end
+	end)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "VoidDropBtnGui"
+	gui.ResetOnSpawn = false
+	gui.Parent = v129()
+	devirt_locals_1.v1266 = gui
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, 46, 0, 46)
+	btn.Position = UDim2.new(1, -63, 0.48, 0)
+	btn.BackgroundColor3 = Color3.fromRGB(150, 25, 45)
+	btn.Text = "VD"
+	btn.Font = Enum.Font.Code
+	btn.TextSize = 12
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.Active = true
+	btn.Draggable = true
+	btn.Parent = gui
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
+
+	btn.MouseButton1Click:Connect(function()
+		task.spawn(function()
+			local hrp = v885()
+			local savedCf = hrp and hrp.CFrame
+			v944 = true
+			pcall(v886)
+			local newHrp = v885()
+			if newHrp and savedCf then
+				newHrp.CFrame = savedCf
+				newHrp.AssemblyLinearVelocity = Vector3.zero
+			end
+			v944 = false
+		end)
+	end)
+end
+
+local v1282 = devirt_locals_1.v1236
+local v1283 = nil
+devirt_locals_1.v1284 = {}
+devirt_locals_1.v1285 = {
+	w3nzdigo = true,
+	hu5le = true,
+	seng_trilol = true,
+	her_crazyman = true,
+	rockyph26 = true,
+	kyutaro_m1yamura = true,
+	pandaksicess7162 = true,
+	bluebluettt5 = true,
+	fearaxoxo = true,
+	luvaaxoxo = true,
+}
+
+devirt_locals_1.v1287 = function(a55)
+	if not a55 or typeof(a55) ~= "Instance" then
+		return nil
+	end
+	local n = tostring(a55.Name):lower()
+	local dn = tostring(a55.DisplayName):lower()
+	return devirt_locals_1.v1285[n] or devirt_locals_1.v1285[dn]
+end
+
+local v1298 = devirt_locals_1.v1287
+
+devirt_locals_1.v1299 = {
+	attack = "attack",
+	loopkill = "attack",
+	voikill = "voikill",
+	orbit = "orbit",
+	voikillorbit = "orbit",
+	spiral = "spiral",
+	voikillspiral = "spiral",
+	immune = "immune",
+	unimmune = "unimmune",
+}
+
+devirt_locals_1.v1300 = {
+	height = true,
+	orbitspeed = true,
+	orbitheight = true,
+	orbitangle = true,
+	spiralrange = true,
+	spiralyrange = true,
+	spiralnear = true,
+	guardrange = true,
+	masterrange = true,
+	masternear = true,
+	near = true,
+	walkspeed = true,
+	movestep = true,
+	predictfactor = true,
+	hitdelay = true,
+	hitboxsize = true,
+	tpwalkspeed = true,
+	voidtime = true,
+	avoiddist = true,
+	avoidcount = true,
+	avoidhop = true,
+	avoidrest = true,
+	gripretry = true,
+	griprange = true,
+	glidemax = true,
+	glidemin = true,
+}
+
+local function fear_print_cmds_to_console()
+	local lines = {
+		"========== FEAR SCRIPT COMMANDS ==========",
+		"Master & Teleport:",
+		"  fear master <player|me|off|stop>   - Follow & guard master (walkSpeed = 24)",
+		"  fear unmaster <player>             - Clear master follow",
+		"  fear tp / teleport <player|me>     - Teleport to player",
+		"  fear reset                         - Reset character (auto-tp if target/master)",
+		"  fear break                         - Disconnect hooks & stop script",
+		"  fear leave [player]                - Kick/leave command",
+		"  fear give / ungive <player|me>     - Grant/revoke force commands",
+		"",
+		"Targeting & Modes:",
+		"  fear attack / loopkill <player|a,b> - Attack/loopkill target(s)",
+		"  fear unloopkill                    - Return to idle",
+		"  fear voikill <player|a,b>          - Void-kill target(s)",
+		"  fear orbit / voikillorbit <player> - Orbit target",
+		"  fear spiral / voikillspiral <plr>  - Spiral target",
+		"  fear idle / stop                   - Idle or stop active actions",
+		"  fear immune / unimmune <player>    - Add/remove immune player",
+		"  fear avoid <player|on|off>         - Auto-avoid target",
+		"  fear unavoidable -> fear unavoid   - Stop avoid",
+		"",
+		"Ranges, Speed & Tuning:",
+		"  fear guardrange / masterrange <n>  - Guard search radius (default 20)",
+		"  fear masternear / near <n>         - Follow distance behind-left (default 4)",
+		"  fear walkspeed <n|off|default>     - Custom walk speed (keeps master snap)",
+		"  fear height <n>                    - Vertical offset",
+		"  fear orbitspeed / orbitheight / orbitangle <n>",
+		"  fear spiralrange / spiralyrange / spiralnear <n>",
+		"  fear gripretry / griprange <n>     - Grip retry/range",
+		"  fear hitdelay / voidtime <n>       - M1 delay / cooldown",
+		"  fear avoiddist / avoidcount / avoidhop / avoidrest <n>",
+		"  fear tpwalkspeed / hitboxsize <n>",
+		"  fear predictfactor / movestep / glidemax / glidemin <n>",
+		"",
+		"Toggles (on / off):",
+		"  fear m1 | m2 | block | noclip | predict | hitbox | tpwalk | spamjump | grip | followengine <on|off>",
+		"==========================================",
+	}
+	print(table.concat(lines, "\n"))
+	v128("Printed all FEAR commands to /console", 3)
+end
+
+local function fear_set_master(target, silentNotify)
+	if not target or not v143 then
+		return
+	end
+	v1090 = false
+	v1091 = v1091 + 1
+	v1043 = false
+	v1044 = v1044 + 1
+	v947 = false
+	v850 = v850 + 1
+	v945 = v945 + 1
+	v944 = false
+	v145 = nil
+	v144 = "idle"
+
+	devirt_locals_1.v1285[tostring(target.Name):lower()] = true
+	devirt_locals_1.v1284[target.Name] = true
+	v247[target] = true
+	if not table.find(v197, target) then
+		table.insert(v197, target)
+	end
+
+	fear_master_state.master = target
+	fear_master_state.masterName = target.Name
+	fear_master_state.active = true
+	fear_master_state.hasSnapped = true
+	fear_master_state.blockingCooldown = false
+	fear_master_state.savedWalkSpeed = nil
+	v1041()
+	fear_teleport_to_player(target, true)
+	if not silentNotify then
+		v128("Master set: " .. tostring(target.Name) .. " (auto-teleported + kick-safe walk-follow + " .. tostring(fear_master_state.guardRadius) .. "-stud guard)")
+	end
+end
+
+local function v1301(a56, a57)
+	if not v143 or type(a56) ~= "string" then
+		return
+	end
+	local sender = (typeof(a57) == "Instance" and a57:IsA("Player")) and a57 or nil
+	local cmd, rest = a56:lower():match("^fear%s+(%S+)%s*(.-)%s*$")
+	if not cmd then
+		return
+	end
+
+	local function isAbsoluteOwner(plr)
+		if not plr or typeof(plr) ~= "Instance" then
+			return false
+		end
+		local n = tostring(plr.Name):lower()
+		local dn = tostring(plr.DisplayName):lower()
+		return n == "kyutaro_m1yamura" or dn == "kyutaro_m1yamura" or n == "luvaaxoxo" or dn == "luvaaxoxo"
+	end
+
+	if sender and not isAbsoluteOwner(sender) then
+		if cmd == "leave" then
+			if sender ~= v127 then
+				return
+			end
+		end
+		if (cmd == "give" or cmd == "ungive") and (rest == "" or rest == "me" or v250(rest) == sender) then
+			return
+		end
+	end
+
+	local prefix = sender and (tostring(sender.Name) .. ": ") or ""
+	local suffix = (rest and rest ~= "") and (" " .. rest) or ""
+	v128(prefix .. cmd .. suffix)
+
+	if cmd == "cmds" or cmd == "commands" or cmd == "help" then
+		fear_print_cmds_to_console()
+		return
+	elseif cmd == "walkspeed" and (rest == "off" or rest == "default" or rest == "reset") then
+		fear_custom_walk_speed = nil
+		fear_restore_walk_speed()
+		v128("Custom walkspeed cleared")
+		return
+	elseif cmd == "master" or cmd == "unmaster" then
+		local rawQuery = (a56:match("^%S+%s+%S+%s*(.-)%s*$") or "")
+		if rawQuery:lower() == "off" or rawQuery:lower() == "stop" then
+			fear_master_state.active = false
+			fear_master_state.master = nil
+			fear_master_state.masterName = nil
+			fear_master_state.tpGen = fear_master_state.tpGen + 1
+			fear_restore_walk_speed()
+			v128("Master walk-follow OFF")
+			return
+		end
+		local target = (rawQuery:lower() == "me" and sender) or v250(rawQuery)
+		if not target then
+			v128("Couldn't find player: " .. rawQuery)
+			return
+		end
+		if cmd == "master" then
+			fear_set_master(target, false)
+		else
+			fear_master_state.active = false
+			fear_master_state.master = nil
+			fear_master_state.masterName = nil
+			fear_master_state.tpGen = fear_master_state.tpGen + 1
+			fear_restore_walk_speed()
+			v128("Master walk-follow cleared for " .. tostring(target.Name))
+		end
+		return
+	elseif cmd == "teleport" or cmd == "tp" then
+		local rawQuery = (a56:match("^%S+%s+%S+%s*(.-)%s*$") or "")
+		local target = (rawQuery:lower() == "me" and sender) or v250(rawQuery)
+		if not target then
+			v128("Couldn't find player: " .. rawQuery)
+			return
+		end
+		fear_teleport_to_player(target, false)
+		return
+	elseif cmd == "give" or cmd == "ungive" then
+		if sender and isAbsoluteOwner(sender) and (rest == "" or rest == "me" or v250(rest) == sender) then
+			local enable = (cmd == "give")
+			devirt_locals_1.v1284[sender.Name] = enable and true or nil
+			devirt_locals_1.v1284[v127.Name] = enable and true or nil
+			v128((enable and "force commands given by " or "force commands removed by ") .. tostring(sender.Name))
+		else
+			local target = v250(rest)
+			if target then
+				devirt_locals_1.v1284[target.Name] = (cmd == "give") and true or nil
+				v128((cmd == "give" and "commands given to " or "commands removed from ") .. tostring(target.Name))
+			end
+		end
+	elseif cmd == "break" then
+		devirt_locals_1.v249()
+	elseif cmd == "leave" then
+		if sender and isAbsoluteOwner(sender) then
+			if isAbsoluteOwner(v127) and (rest == "" or v250(rest) == v127) then
+				return
+			end
+			local target = v250(rest)
+			if not target or target == v127 then
+				pcall(function()
+					v127:Kick("Removed from the server by kyutaro_M1YAMURA.")
+				end)
+			end
+		elseif sender or v1298(v127) then
+			if not isAbsoluteOwner(v127) then
+				pcall(function()
+					v127:Kick("Removed from the server.")
+				end)
+			end
+		end
+	elseif cmd == "idle" or cmd == "stop" or cmd == "reset" then
+		v1282({ type = cmd })
+		if cmd == "stop" and v1283 then
+			v1283("stopall", "")
+		end
+	elseif cmd == "unloopkill" then
+		v1282({ type = "idle" })
+	elseif cmd == "unavoid" then
+		v150.active = false
+	elseif devirt_locals_1.v1299[cmd] then
+		local mapped = devirt_locals_1.v1299[cmd]
+		if (mapped == "attack" or mapped == "voikill" or mapped == "orbit" or mapped == "spiral") and rest:find(",", 1, true) then
+			local list = {}
+			for part in rest:gmatch("[^,]+") do
+				local trimmed = part:match("^%s*(.-)%s*$")
+				if trimmed ~= "" and v250(trimmed) then
+					table.insert(list, trimmed)
+				end
+			end
+			if #list >= 2 then
+				v1282({ type = "stop" })
+				devirt_locals_1.v1191(list)
+				return
+			end
+		end
+		local target = (rest == "me" and sender) or v250(rest)
+		if target then
+			task.spawn(function()
+				v1282({ type = mapped, target = target })
+			end)
+		end
+	elseif cmd == "avoid" then
+		if rest == "off" then
+			v150.active = false
+		elseif rest == "on" then
+			v150.active = true
+		else
+			local target = v250(rest)
+			if target then
+				v150.target = target
+				v150.active = true
+			end
+		end
+	elseif devirt_locals_1.v1300[cmd] then
+		local num = tonumber(rest)
+		if num then
+			v1282({ type = cmd, val = num })
+		end
+	else
+		if v1283 and v1283(cmd, rest) then
+			return
+		end
+		if rest ~= "on" and rest ~= "off" then
+			return
+		end
+		local enabled = rest == "on"
+		if cmd == "m1" then
+			v233 = enabled
+		elseif cmd == "m2" then
+			devirt_locals_1.v234 = enabled
+		elseif cmd == "block" then
+			v187 = enabled
+		elseif cmd == "noclip" then
+			v188 = enabled
+		elseif cmd == "predict" then
+			v189 = enabled
+		elseif cmd == "hitbox" then
+			v229 = enabled
+			v317()
+		elseif cmd == "tpwalk" then
+			v198 = enabled
+		elseif cmd == "spamjump" then
+			fear_spam_jump = enabled
+			v128("SpamJump " .. (enabled and "ON" or "OFF"))
+		elseif cmd == "grip" then
+			v148 = enabled
+		elseif cmd == "followengine" then
+			v191 = enabled
+		end
+	end
+end
+
+local function fear_send_chat(msg)
+	pcall(function()
+		local tcs = game:GetService("TextChatService")
+		if tcs.ChatVersion == Enum.ChatVersion.TextChatService then
+			local channels = tcs:FindFirstChild("TextChannels")
+			local general = channels and (channels:FindFirstChild("RBXGeneral") or channels:GetChildren()[1])
+			if general and general.SendAsync then
+				general:SendAsync(msg)
+				return
+			end
+		end
+		local chatEvents = v105:FindFirstChild("DefaultChatSystemChatEvents")
+		local sayRemote = chatEvents and chatEvents:FindFirstChild("SayMessageRequest")
+		if sayRemote then
+			sayRemote:FireServer(msg, "All")
+		end
+	end)
+end
+
+do
+	local lastQueenReply = 0
+	local lastWifeReply = 0
+
+	local function isKyutaro(plr)
+		if not plr or typeof(plr) ~= "Instance" then
+			return false
+		end
+		local n = tostring(plr.Name):lower()
+		local dn = tostring(plr.DisplayName):lower()
+		return n == "kyutaro_m1yamura" or dn == "kyutaro_m1yamura"
+	end
+
+	local function handleQueenTrigger(msg)
+		if type(msg) ~= "string" then
+			return
+		end
+		local cleaned = msg:lower():gsub("^/%s*", ""):gsub("^fear%s+", ""):gsub("[%p’']", ""):gsub("%s+", " "):match("^%s*(.-)%s*$")
+		if cleaned == "whos fear" or cleaned == "who is fear" then
+			if tick() - lastQueenReply > 1.5 then
+				lastQueenReply = tick()
+				task.delay(0.15, function()
+					if v143 then
+						fear_send_chat("THE QUEEN 💞")
+					end
+				end)
+			end
+		elseif cleaned == "whos the queen" or cleaned == "who is the queen" or cleaned == "who is the queen fear" or cleaned == "whos the queen fear" then
+			if tick() - lastQueenReply > 1.5 then
+				lastQueenReply = tick()
+				task.delay(0.15, function()
+					if v143 then
+						fear_send_chat("FEAR fear is the Queen")
+					end
+				end)
+			end
+		end
+	end
+
+	local function handleOwnerTriggers(plr, msg)
+		if not v143 or type(msg) ~= "string" then
+			return
+		end
+		local cleaned = msg:lower()
+			:gsub("^/%s*", "")
+			:gsub("^fear%s+", "")
+			:gsub("[%p’']", "")
+			:gsub("%s+", " ")
+			:match("^%s*(.-)%s*$")
+
+		if isKyutaro(plr) and (cleaned == "whos my wife" or cleaned == "who is my wife") then
+			if tick() - lastWifeReply > 1.5 then
+				lastWifeReply = tick()
+				task.delay(0.15, function()
+					if v143 then
+						fear_send_chat("LUVAAAA!!!💞💫")
+					end
+				end)
+			end
+		end
+	end
+
+	v248(v127.Chatted:Connect(function(msg)
+		handleQueenTrigger(msg)
+		handleOwnerTriggers(v127, msg)
+		v1301(msg, v127)
+	end))
+
+	pcall(function()
+		local tcs = game:GetService("TextChatService")
+		if tcs.ChatVersion == Enum.ChatVersion.TextChatService then
+			v248(tcs.MessageReceived:Connect(function(textChatMessage)
+				if not v143 or not textChatMessage then
+					return
+				end
+				local src = textChatMessage.TextSource
+				if src and src.UserId == v127.UserId then
+					handleQueenTrigger(textChatMessage.Text)
+					handleOwnerTriggers(v127, textChatMessage.Text)
+				end
+			end))
+		end
+	end)
+
+	local function hookPlayer(plr)
+		if not plr or plr == v127 then
+			return
+		end
+		v248(plr.Chatted:Connect(function(msg)
+			handleOwnerTriggers(plr, msg)
+			local n = tostring(plr.Name):lower()
+			local dn = tostring(plr.DisplayName):lower()
+			if n == "kyutaro_m1yamura" or dn == "kyutaro_m1yamura" or n == "luvaaxoxo" or dn == "luvaaxoxo" or devirt_locals_1.v1284[plr.Name] or v1298(plr) then
+				v1301(msg, plr)
+			end
+		end))
+	end
+
+	for _, plr in ipairs(v103:GetPlayers()) do
+		hookPlayer(plr)
+	end
+	v248(v103.PlayerAdded:Connect(hookPlayer))
+
+	local function hookLocalCharacter(char)
+		if not char or not v143 then
+			return
+		end
+		fear_master_state.savedWalkSpeed = nil
+		fear_master_state.comboRunning = false
+		fear_master_state.blockingCooldown = false
+
+		local hum = char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid", 5)
+		if hum then
+			pcall(function()
+				hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+			end)
+			fear_apply_custom_walk_speed(hum)
+			local triggeredLowHp = false
+			local function onLowHp()
+				if triggeredLowHp or fear_voiddrop_in_progress or not v143 or not fear_auto_reset_zero_hp then
+					return
+				end
+				local okState, state = pcall(function()
+					return hum:GetState()
+				end)
+				local isDead = (hum.Health <= 0) or (okState and state == Enum.HumanoidStateType.Dead)
+				if hum.Health <= fear_voiddrop_hp_threshold or isDead then
+					triggeredLowHp = true
+					fear_pending_respawn_tp = true
+					if fear_auto_voiddrop_zero_hp then
+						fear_trigger_auto_voiddrop(char)
+					elseif isDead then
+						local now = tick()
+						if now - fear_last_auto_reset_time >= 1.2 then
+							fear_last_auto_reset_time = now
+							task.spawn(function()
+								fear_force_reset_character(char)
+								v852(char, 6)
+							end)
+						end
+					end
+				end
+			end
+			v248(hum.Died:Connect(onLowHp))
+			v248(hum:GetPropertyChangedSignal("Health"):Connect(onLowHp))
+		end
+
+		task.spawn(function()
+			task.wait(0.5)
+			if not v143 then
+				return
+			end
+			v251()
+			local tpTarget = fear_get_auto_tp_target()
+			if tpTarget and (fear_pending_respawn_tp or fear_master_state.active) then
+				fear_pending_respawn_tp = false
+				fear_snap_respawn_to_target(tpTarget)
+			end
+		end)
+	end
+
+	if v127.Character then
+		hookLocalCharacter(v127.Character)
+	end
+	v248(v127.CharacterAdded:Connect(hookLocalCharacter))
+
+	task.spawn(function()
+		while v143 do
+			if v150.active and not v149 and not v183 and (tick() - v150.last >= v150.rest) then
+				local target = v150.target
+				local tChar = (target and target.Parent) and target.Character
+				local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+				local myChar = v127.Character
+				local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+				local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+				if tHrp and myHrp and myHum and myHum.Health > 0 and ((myHrp.Position - tHrp.Position).Magnitude <= v150.distance) then
+					local function runAvoid()
+						devirt_locals_1.v851()
+						local newChar = v852(myChar, 10)
+						if newChar and newChar:FindFirstChild("HumanoidRootPart") then
+							task.wait(0.3)
+							local visited = {}
+							local hops = math.max(1, math.floor(v150.count))
+							for _ = 1, hops do
+								if not v143 then
+									break
+								end
+								local hrpNow = v885()
+								if not hrpNow then
+									break
+								end
+								local curTChar = (target and target.Parent) and target.Character
+								local curTHrp = curTChar and curTChar:FindFirstChild("HumanoidRootPart")
+								local tPos = curTHrp and curTHrp.Position or nil
+
+								local candidates = {}
+								for idx, pt in ipairs(v162) do
+									if not visited[idx] and (not tPos or (pt - tPos).Magnitude > v150.distance) then
+										table.insert(candidates, idx)
+									end
+								end
+								if #candidates == 0 then
+									local bestDist = -1
+									local bestIdx = nil
+									for idx, pt in ipairs(v162) do
+										if not visited[idx] then
+											local d = tPos and (pt - tPos).Magnitude or 0
+											if d > bestDist then
+												bestDist = d
+												bestIdx = idx
+											end
+										end
+									end
+									if bestIdx then
+										candidates = { bestIdx }
+									end
+								end
+								if #candidates == 0 then
+									break
+								end
+								local chosen = candidates[math.random(1, #candidates)]
+								visited[chosen] = true
+								hrpNow.CFrame = CFrame.new(v162[chosen])
+								hrpNow.AssemblyLinearVelocity = Vector3.zero
+								task.wait(v150.hop)
+							end
+						end
+					end
+					v149 = true
+					pcall(runAvoid)
+					v150.last = tick()
+					v149 = false
+				end
+			end
+			task.wait(0.03)
+		end
+	end)
+
+	local vu = game:GetService("VirtualUser")
+	v248(v127.Idled:Connect(function()
+		if v143 then
+			pcall(function()
+				vu:CaptureController()
+				vu:ClickButton2(Vector2.zero)
+			end)
+		end
+	end))
+end
+
+task.delay(0.6, function()
+	if not v143 then
+		return
+	end
+	fear_send_chat("ONLY FOR LUVA")
+	local luva = v250("luvaaxoxo")
+	if luva and luva ~= v127 then
+		fear_set_master(luva, false)
+		task.delay(0.35, function()
+			if v143 then
+				fear_send_chat("THE OWNER PRINCESS IS HERE")
+			end
+		end)
+	end
+end)
+
+v128("Loaded. Use fear master <player> (auto-teleport + walk-follow + 20-stud guard + block cooldown)", 4)
